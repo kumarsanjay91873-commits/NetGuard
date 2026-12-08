@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetGuard | Network Configuration Risk Analyzer</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263751;--text:#e8eef8;--muted:#9aabc2;--blue:#60a5fa;--cyan:#22d3ee;--red:#fb7185;--orange:#fbbf24;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#08111f,#101d32 55%,#0b1424);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:#0b1424dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.nav{max-width:1200px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#06b6d4);display:grid;place-items:center;font-size:20px}.tag{font-size:12px;color:#a9bdd8;border:1px solid var(--line);padding:5px 9px;border-radius:30px}
+main{max-width:1200px;margin:30px auto;padding:0 22px}.hero{margin-bottom:24px}.eyebrow{color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;font-size:11px}.hero h1{font-size:clamp(27px,4vw,40px);line-height:1.12;margin:9px 0}.hero p{color:var(--muted);max-width:760px;margin:0}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel{background:linear-gradient(180deg,#142138,#101b2d);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 14px 40px #0002}.panel h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+textarea{width:100%;min-height:390px;resize:vertical;background:#091321;color:#dbeafe;border:1px solid #30435f;border-radius:11px;padding:15px;font:13px/1.6 Consolas,Monaco,monospace;outline:none}textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3b82f622}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.btn{border:1px solid var(--line);background:#1c2c45;color:var(--text);padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:650}.btn:hover{filter:brightness(1.15)}.primary{background:linear-gradient(90deg,#2563eb,#0891b2);border:0}.mutedbtn{background:transparent}.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{color:var(--muted);font-size:12px;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}.stat{background:#0c1728;border:1px solid var(--line);padding:13px;border-radius:11px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:25px}.high{color:var(--red)}.medium{color:var(--orange)}.low{color:#93c5fd}.info{color:var(--green)}
+.status{padding:13px;border-radius:10px;background:#0c1728;border:1px solid var(--line);color:var(--muted);font-size:13px;margin-bottom:14px}
+.findings{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow:auto}.finding{background:#0c1728;border:1px solid var(--line);border-radius:11px;padding:13px}.findingtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.finding h3{font-size:14px;margin:0}.pill{font-size:10px;font-weight:800;letter-spacing:.5px;padding:4px 7px;border-radius:20px;white-space:nowrap}.pill.HIGH{background:#7f1d1d66;color:#fda4af}.pill.MEDIUM{background:#78350f66;color:#fcd34d}.pill.LOW{background:#1e3a8a66;color:#93c5fd}.pill.INFO{background:#064e3b66;color:#6ee7b7}.finding p{font-size:12px;color:var(--muted);margin:8px 0 0}.evidence{font:11px Consolas,monospace;color:#cbd5e1;background:#142238;padding:7px 9px;border-radius:7px;margin-top:8px;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted);padding:55px 15px;border:1px dashed #30435f;border-radius:12px}.empty b{display:block;color:#dce8f7;margin-bottom:5px}
+footer{max-width:1200px;margin:22px auto 35px;padding:0 22px;color:#8092ab;font-size:11px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}textarea{min-height:300px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand"><div class="logo">⌁</div><span>NetGuard <span style="color:#67e8f9">Analyzer</span></span></div><span class="tag">NETWORK SECURITY TOOL · CLIENT-SIDE</span></div></header>
+<main>
+<section class="hero"><div class="eyebrow">Configuration security assessment</div><h1>Network Configuration<br>Risk Analyzer</h1><p>Paste a Cisco IOS-style router or switch configuration. NetGuard checks for common security weaknesses, explains the evidence, and creates downloadable reports.</p></section>
+<div class="layout">
+<section class="panel"><h2>01 / Configuration input</h2><p class="sub">Paste your configuration text below or load the demo sample.</p>
+<textarea id="config" spellcheck="false" aria-label="Network configuration input" placeholder="Paste Cisco IOS configuration here..."></textarea>
+<div class="actions"><button class="btn primary" id="analyze">Analyze configuration</button><button class="btn" id="demo">Load demo sample</button><button class="btn mutedbtn" id="clear">Clear</button></div>
+<p class="hint">Supported checks include Telnet, SSH version, VTY access restrictions, weak password settings, broad ACL entries, and interface descriptions.</p>
+</section>
+<section class="panel"><h2>02 / Security assessment</h2><p class="sub">Findings and risk summary appear here after analysis.</p>
+<div id="status" class="status">Waiting for configuration. Load the demo sample to try the analyzer.</div>
+<div class="stats">
+<div class="stat"><small>HIGH</small><strong class="high" id="high">—</strong></div><div class="stat"><small>MEDIUM</small><strong class="medium" id="medium">—</strong></div><div class="stat"><small>LOW</small><strong class="low" id="low">—</strong></div><div class="stat"><small>INFO</small><strong class="info" id="info">—</strong></div>
+</div>
+<div class="actions" style="margin:0 0 14px"><button class="btn" id="json" disabled>Download JSON</button><button class="btn" id="report" disabled>Download HTML report</button></div>
+<div id="findings" class="findings"><div class="empty"><b>No scan results yet</b>Analyze a configuration to see detected risks.</div></div>
+</section>
+</div>
+</main>
+<footer>NetGuard is a static configuration text analyzer for educational and defensive use. It does not connect to routers/switches, scan live networks, validate device state, or guarantee compliance. Review every finding before making changes.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const sample=`hostname Branch-Router
+!
+enable password cisco123
+service password-encryption
+!
+line vty 0 4
+ password letmein
+ login
+ transport input telnet
+!
+access-list 10 permit any
+!
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+!
+line console 0
+ password admin
+ login
+!
+`;
+let latest=null;
+function add(list,severity,title,description,evidence,recommendation){list.push({severity,title,description,evidence,recommendation});}
+function analyze(text){
+ const lines=text.split(/\r?\n/), findings=[], all=text.toLowerCase();
+ const line=(re)=>{let i=lines.findIndex(x=>re.test(x.trim()));return i>=0?lines[i].trim():"Not found"};
+ if(/transport\s+input\s+.*\btelnet\b/i.test(text)) add(findings,"HIGH","Telnet permitted on remote access line","Telnet sends session data without encryption, exposing credentials and commands to interception.",line(/transport\s+input\s+.*\btelnet\b/i),"Use SSH only: configure SSH version 2 and set 'transport input ssh'.");
+ if(/\benable\s+password\b/i.test(text)) add(findings,"HIGH","Legacy enable password configured","The legacy enable password command may use weak reversible protection or plaintext depending on configuration.",line(/\benable\s+password\b/i),"Use a strong enable secret and follow your organization's credential policy.");
+ if(/\bpassword\s+\S+/i.test(text) && /\bline\s+(vty|console)/i.test(text)) add(findings,"MEDIUM","Line password authentication detected","A line-level password is present. Shared line passwords provide weak accountability and may be reused.",line(/\bpassword\s+\S+/i),"Prefer individually managed accounts with centralized AAA where appropriate.");
+ if(!/ip\s+ssh\s+version\s+2/i.test(text)) add(findings,"MEDIUM","SSH version 2 not explicitly configured","The configuration does not explicitly contain 'ip ssh version 2'. This does not prove SSH is disabled, but the intended secure version is not explicit.", "ip ssh version 2: not found","Enable and verify SSH version 2 on supported devices.");
+ if(/access-list\s+\d+\s+permit\s+any\b/i.test(text)||/permit\s+ip\s+any\s+any/i.test(text)) add(findings,"HIGH","Broad permit-any ACL rule","A broad access-control rule may allow more traffic than required.",line(/access-list\s+\d+.*permit\s+any|permit\s+ip\s+any\s+any/i),"Restrict source, destination, and protocol to the minimum required.");
+ if(!/access-class\s+\d+\s+in/i.test(text) && /\bline\s+vty\b/i.test(text)) add(findings,"MEDIUM","VTY access-class restriction not found","VTY remote access lines are present, but no inbound access-class restriction was detected in the text.", "access-class ... in: not found","Restrict management access to approved administrator networks.");
+ const interfaces=[...text.matchAll(/^\s*interface\s+(.+)$/gim)].map(m=>m[1].trim());
+ interfaces.forEach(name=>{const start=text.search(new RegExp("^\\\\s*interface\\\\s+"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\\\s*$","im")); if(start>=0){const rest=text.slice(start).split(/\r?\n/).slice(1);const block=[];for(const l of rest){if(/^\S/.test(l))break;block.push(l)}if(!block.some(x=>/^\s*description\s+/i.test(x)))add(findings,"LOW","Interface description missing","An interface has no description. This is an inventory/operations review flag, not proof that the interface is unused.", "interface "+name,"Add a meaningful description identifying purpose, peer, or circuit.");}});
+ if(!/^\s*no\s+ip\s+http\s+server\s*$/im.test(text)&&/^\s*ip\s+http\s+server\s*$/im.test(text)) add(findings,"MEDIUM","HTTP management server enabled","The non-encrypted HTTP management service appears enabled.",line(/^\s*ip\s+http\s+server\s*$/i),"Disable HTTP or use HTTPS management if required and supported.");
+ if(!findings.length)add(findings,"INFO","No configured checks triggered","No issues from the current rule set were detected. This is not proof that the configuration is secure.","No matching risky patterns","Perform a full review, validate device state, and test controls.");
+ const order={HIGH:0,MEDIUM:1,LOW:2,INFO:3};findings.sort((a,b)=>order[a.severity]-order[b.severity]);return findings;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const f=latest;["HIGH","MEDIUM","LOW","INFO"].forEach(k=>$(k.toLowerCase()).textContent=f.filter(x=>x.severity===k).length);
+ $("status").textContent=`Analysis complete · ${f.length} finding(s) detected. Review each item and validate it against the actual device and security policy.`;
+ $("findings").innerHTML=f.map(x=>`<article class="finding"><div class="findingtop"><h3>${escapeHtml(x.title)}</h3><span class="pill ${x.severity}">${x.severity}</span></div><p>${escapeHtml(x.description)}</p><div class="evidence">Evidence: ${escapeHtml(x.evidence)}</div><p><b>Recommendation:</b> ${escapeHtml(x.recommendation)}</p></article>`).join("");
+ $("json").disabled=$("report").disabled=false;
+}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+$("demo").onclick=()=>$("config").value=sample;
+$("clear").onclick=()=>{$("config").value="";latest=null;["high","medium","low","info"].forEach(k=>$(k).textContent="—");$("status").textContent="Input cleared. Paste a configuration to begin."; $("findings").innerHTML='<div class="empty"><b>No scan results yet</b>Analyze a configuration to see detected risks.</div>';$("json").disabled=$("report").disabled=true;};
+$("analyze").onclick=()=>{const t=$("config").value.trim();if(!t){$("status").textContent="Please paste a configuration or load the demo sample.";return;}latest=analyze(t);render();};
+$("json").onclick=()=>{if(latest)download("netguard_report.json",JSON.stringify({tool:"NetGuard Network Configuration Risk Analyzer",generatedAt:new Date().toISOString(),totalFindings:latest.length,findings:latest},null,2),"application/json");};
+$("report").onclick=()=>{if(!latest)return;const cards=latest.map(x=>`<section><h3>${escapeHtml(x.title)} <small>[${x.severity}]</small></h3><p>${escapeHtml(x.description)}</p><pre>${escapeHtml(x.evidence)}</pre><p><b>Recommendation:</b> ${escapeHtml(x.recommendation)}</p></section>`).join("");const doc=`<!doctype html><html><head><meta charset="utf-8"><title>NetGuard Report</title><style>body{font:15px Arial;max-width:850px;margin:35px auto;color:#172033}section{border:1px solid #ccd5e2;border-radius:8px;padding:15px;margin:12px 0}pre{white-space:pre-wrap;background:#f1f5f9;padding:9px}small{color:#b45309}</style></head><body><h1>NetGuard Security Assessment</h1><p>Generated: ${new Date().toLocaleString()}</p><h2>${latest.length} finding(s)</h2>${cards}<p>Static text analysis only. Validate all findings against the live device.</p></body></html>`;download("netguard_report.html",doc,"text/html");};
+</script>
+</body></html>
